@@ -554,6 +554,33 @@ class Test_SCF_Internal_Post_Type_Abilities extends BaseTestCase {
 	}
 
 	/**
+	 * Test list_callback returns a sequential array when filtering keeps non-sequential keys.
+	 */
+	public function test_list_callback_reindexes_filtered_entities() {
+		$entities = array(
+			1 => array(
+				'ID'  => 1,
+				'key' => 'tax_1',
+			),
+			3 => array(
+				'ID'  => 2,
+				'key' => 'tax_2',
+			),
+		);
+
+		$this->inject_mock_instance(
+			array(
+				'get_posts'    => $entities,
+				'filter_posts' => $entities,
+			)
+		);
+
+		$result = $this->abilities->list_callback( array( 'filter' => array( 'active' => true ) ) );
+
+		$this->assertSame( array( 0, 1 ), array_keys( $result ) );
+	}
+
+	/**
 	 * Test get_callback returns WP_Error with not_found code and 404 status for non-existent entity
 	 */
 	public function test_get_taxonomy_callback_not_found() {
